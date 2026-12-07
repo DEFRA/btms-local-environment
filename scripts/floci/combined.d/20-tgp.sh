@@ -1,4 +1,3 @@
-
 #!/usr/bin/env bash
 
 # A copy of trade-gateway-local-environment/scripts/floci/ready.d/10-setup.sh. Keep the two in step.
