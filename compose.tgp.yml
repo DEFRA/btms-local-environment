@@ -201,3 +201,34 @@ services:
       start_period: 5s
     ports:
       - "5005:8085"
+  
+  traces-gateway-portal:
+    image: defradigital/traces-gateway-portal:${TRACES_GATEWAY_PORTAL:-latest}
+    environment:
+      PORT: 3000
+      NODE_ENV: production
+      REDIS_HOST: redis
+      LOG_FORMAT: pino-pretty
+      SESSION_COOKIE_SECURE: "false"
+      USE_SINGLE_INSTANCE_CACHE: "true"
+      REDIS_TLS: "false"
+      HEALTH_CHECKS_SERVICES: >-
+        [
+          {"name":"Trade Gateway","url":"http://trade-gateway:8080/health/all"},
+          {"name":"Trade Gateway Publisher","url":"http://trade-gateway-publisher:8085/health/all"}
+        ]
+    depends_on:
+      redis:
+        condition: service_healthy
+      trade-gateway:
+        condition: service_healthy
+      trade-gateway-publisher:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://localhost:3000/health"]
+      interval: 3s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+    ports:
+      - "3101:3000"
