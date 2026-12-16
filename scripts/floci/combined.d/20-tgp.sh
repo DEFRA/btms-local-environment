@@ -31,6 +31,15 @@ awslocal sns subscribe --topic-arn arn:aws:sns:$AWS_REGION:000000000000:trade_ga
 awslocal sns subscribe --topic-arn arn:aws:sns:$AWS_REGION:000000000000:trade_gateway_publisher_intra_updates.fifo --protocol sqs --notification-endpoint arn:aws:sqs:$AWS_REGION:000000000000:trade_gateway_publisher_intra_stream_internal_asb_publisher.fifo --attributes '{"RawMessageDelivery":"true"}'
 awslocal sns subscribe --topic-arn arn:aws:sns:$AWS_REGION:000000000000:trade_gateway_publisher_intra_updates.fifo --protocol sqs --notification-endpoint arn:aws:sqs:$AWS_REGION:000000000000:trade_gateway_publisher_intra_updates_test.fifo --attributes '{"RawMessageDelivery":"true"}'
 
+# trade-gateway-publisher: DOCOMs go no further than SNS, so there is no ASB queue
+awslocal sns create-topic --name trade_gateway_publisher_docom_stream_internal.fifo --attributes '{"FifoTopic":"true","ContentBasedDeduplication":"true"}'
+awslocal sns create-topic --name trade_gateway_publisher_docom_updates.fifo --attributes '{"FifoTopic":"true","ContentBasedDeduplication":"true"}'
+
+awslocal sqs create-queue --queue-name trade_gateway_publisher_docom_stream_internal_publisher-deadletter.fifo --attributes '{"FifoQueue":"true","ContentBasedDeduplication":"true"}'
+awslocal sqs create-queue --queue-name trade_gateway_publisher_docom_stream_internal_publisher.fifo --attributes '{"FifoQueue":"true","ContentBasedDeduplication":"true","RedrivePolicy":"{\"deadLetterTargetArn\":\"arn:aws:sqs:'"$AWS_REGION"':000000000000:trade_gateway_publisher_docom_stream_internal_publisher-deadletter.fifo\",\"maxReceiveCount\":\"1\"}","Policy":"{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"sns.amazonaws.com\"},\"Action\":\"sqs:SendMessage\",\"Resource\":\"arn:aws:sqs:'"$AWS_REGION"':000000000000:trade_gateway_publisher_docom_stream_internal_publisher.fifo\",\"Condition\":{\"ArnEquals\":{\"aws:SourceArn\":\"arn:aws:sns:'"$AWS_REGION"':000000000000:trade_gateway_publisher_docom_stream_internal.fifo\"}}}]}"}'
+
+awslocal sns subscribe --topic-arn arn:aws:sns:$AWS_REGION:000000000000:trade_gateway_publisher_docom_stream_internal.fifo --protocol sqs --notification-endpoint arn:aws:sqs:$AWS_REGION:000000000000:trade_gateway_publisher_docom_stream_internal_publisher.fifo --attributes '{"RawMessageDelivery":"true"}'
+
 
 # NEW: ClassificationTreeNode resources
 
